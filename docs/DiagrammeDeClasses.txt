@@ -1,0 +1,248 @@
+@startuml DiagrammeDeClasses
+title Application de gestion des ventes — diagramme de classes
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "Model" {
+  class Client {
+    +Id : int
+    +Nom : string
+    +Telephone : string
+    +Adresse : string
+    +ToString() : string
+  }
+
+  class Fournisseur {
+    +Id : int
+    +Nom : string
+    +Telephone : string
+    +Email : string
+  }
+
+  class Produit {
+    +Reference : string
+    +Designation : string
+    +Quantite : int
+    +PrixAchat : decimal
+    +SeuilMinimum : int
+    +StockCible : int
+    +QuantiteSuggeree : int
+  }
+
+  class TVA {
+    +IdTVA : int
+    +Taux : decimal
+    +Actif : bool
+    +DateDebut : DateTime
+    +DateFin : DateTime?
+  }
+
+  class Facture {
+    +Numero : string
+    +DateCreation : DateTime
+    +ClientId : int
+    +TVAId : int
+    +TotalHT : decimal
+    +TauxTVA : decimal
+    +MontantTVA : decimal
+    +Total : decimal
+    +Utilisateur : string
+    +Lignes : List<LigneFacture>
+    +CalculerTotaux() : void
+  }
+
+  class LigneFacture {
+    +ProduitRef : string
+    +Designation : string
+    +Quantite : int
+    +PrixVente : decimal
+    +SousTotal : decimal
+  }
+
+  class Devis {
+    +Numero : string
+    +DateCreation : DateTime
+    +ClientId : int
+    +TVAId : int
+    +TotalHT : decimal
+    +TauxTVA : decimal
+    +MontantTVA : decimal
+    +Total : decimal
+    +Utilisateur : string
+    +Lignes : List<LigneDevis>
+    +CalculerTotaux() : void
+  }
+
+  class LigneDevis {
+    +ProduitRef : string
+    +Designation : string
+    +Quantite : int
+    +PrixVente : decimal
+    +SousTotal : decimal
+  }
+
+  class BonAchat {
+    +Id : int
+    +Numero : string
+    +FournisseurId : int
+    +NomFournisseur : string
+    +DateAchat : DateTime
+    +Utilisateur : string
+    +Statut : string
+    +Lignes : List<LigneBonAchat>
+  }
+
+  class LigneBonAchat {
+    +ProduitRef : string
+    +Quantite : int
+    +PrixAchat : decimal
+  }
+
+  class BonEntree {
+    +Id : int
+    +Numero : string
+    +BonAchatId : int
+    +Fournisseur : string
+    +DateDoc : DateTime
+    +Utilisateur : string
+    +Statut : string
+    +Lignes : List<LigneBonEntree>
+  }
+
+  class LigneBonEntree {
+    +Id : int
+    +BonEntreeId : int
+    +ProduitRef : string
+    +Quantite : int
+    +PrixUnitaire : decimal
+  }
+
+  class MouvementStock {
+    +Id : int
+    +ProduitRef : string
+    +TypeMouvement : string
+    +Quantite : int
+    +PrixUnitaire : decimal
+    +DateMouvement : DateTime
+    +Utilisateur : string
+  }
+
+  class Inventaire {
+    +Id : int
+    +DateInventaire : DateTime
+    +Utilisateur : string
+    +Statut : string
+    +Lignes : List<LigneInventaire>
+    +ToString() : string
+  }
+
+  class LigneInventaire {
+    +Id : int
+    +InventaireId : int
+    +ProduitRef : string
+    +StockTheorique : int
+    +StockReel : int
+    +Difference : int
+  }
+
+  class Utilisateur {
+    +Id : int
+    +Username : string
+    +PasswordHash : string
+    +Role : Role?
+  }
+
+  class Role <<sealed>> {
+    {static} +Admin : Role
+    {static} +GestionnaireStock : Role
+    {static} +Caissier : Role
+    {static} +All : Role[]
+    {static} +Assignable : Role[]
+    +Code : string
+    +DisplayName : string
+    +IsAdmin : bool
+    +IsAssignable(role) : bool
+    +FromCode(code) : Role?
+  }
+
+  class DocumentVente <<DTO>> {
+    +Titre : string
+    +Numero : string
+    +DateCreation : DateTime
+    +Client : string
+    +Telephone : string
+    +Adresse : string
+    +Utilisateur : string
+    +TotalHT : decimal
+    +TauxTVA : decimal
+    +MontantTVA : decimal
+    +Total : decimal
+    +Lignes : List<DocumentVenteLigne>
+  }
+
+  class DocumentVenteLigne <<DTO>> {
+    +Reference : string
+    +Designation : string
+    +Quantite : int
+    +PrixVente : decimal
+    +SousTotal : decimal
+  }
+
+  class DashboardStats <<record>> {
+    +TotalProduits : int
+    +Alertes : int
+    +VentesDuJour : int
+  }
+}
+
+package "projetGestionVente" {
+  class Session <<static>> {
+    +CurrentUser : Utilisateur?
+    +HasRole(role) : bool
+    +IsAdmin : bool
+    +IsGestionnaireStock : bool
+    +IsCaissier : bool
+  }
+}
+
+Facture "1" *-- "0..*" LigneFacture : lignes
+Devis "1" *-- "0..*" LigneDevis : lignes
+BonAchat "1" *-- "0..*" LigneBonAchat : lignes
+BonEntree "1" *-- "0..*" LigneBonEntree : lignes
+Inventaire "1" *-- "0..*" LigneInventaire : lignes
+DocumentVente "1" *-- "0..*" DocumentVenteLigne : lignes
+
+Facture "0..*" --> "1" Client : ClientId
+Devis "0..*" --> "1" Client : ClientId
+Facture "0..*" --> "1" TVA : TVAId → idTVA
+Devis "0..*" --> "1" TVA : TVAId → idTVA
+BonAchat "0..*" --> "1" Fournisseur : FournisseurId
+BonEntree "0..*" --> "1" BonAchat : BonAchatId
+
+LigneFacture "0..*" --> "1" Produit : ProduitRef
+LigneDevis "0..*" --> "1" Produit : ProduitRef
+LigneBonAchat "0..*" --> "1" Produit : ProduitRef
+LigneBonEntree "0..*" --> "1" Produit : ProduitRef
+LigneInventaire "0..*" --> "1" Produit : ProduitRef
+MouvementStock "0..*" --> "1" Produit : ProduitRef
+
+Utilisateur "0..*" --> "0..1" Role : Role
+Session ..> Utilisateur : CurrentUser
+
+note bottom of TVA
+  La clé primaire réelle de TVA est idTVA.
+  Facture et Devis enregistrent TVAId comme clé étrangère,
+  et conservent aussi TauxTVA comme valeur appliquée au document.
+end note
+
+note bottom of DocumentVente
+  DTO utilisé pour préparer l'affichage ou l'impression.
+  Il ne représente pas une table métier distincte.
+end note
+
+note bottom of Role
+  Rôles définis par des instances statiques : Admin,
+  GestionnaireStock et Caissier.
+end note
+
+@enduml

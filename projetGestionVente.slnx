@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Assets/">
+    <File Path="Assets/login.jpg" />
+  </Folder>
+  <Folder Name="/Éléments de solution/" />
+  <Project Path="Controller/Controller.csproj" Id="a5cd6ba0-8b43-49a2-a1d2-94ff91f4b561" />
+  <Project Path="Model/Model.csproj" Id="a863fa97-647c-4f41-84ac-5fcf574a69ff" />
+  <Project Path="projetGestionVente/projetGestionVente.csproj" />
+</Solution>
