@@ -1188,7 +1188,11 @@ namespace projetGestionVente
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Erreur: " + ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    Connexion.IsForeignKeyViolation(ex)
+                        ? "Impossible de supprimer ce produit car il est utilisé dans une autre table."
+                        : "Impossible de supprimer ce produit.",
+                    "Suppression impossible", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
     }

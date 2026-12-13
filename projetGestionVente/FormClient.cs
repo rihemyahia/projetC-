@@ -541,7 +541,11 @@ namespace projetGestionVente
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Impossible de supprimer ce client car il a des factures liées.\n" + ex.Message);
+                    MessageBox.Show(
+                        Connexion.IsForeignKeyViolation(ex)
+                            ? "Impossible de supprimer ce client car il est utilisé dans une autre table."
+                            : "Impossible de supprimer ce client.",
+                        "Suppression impossible", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

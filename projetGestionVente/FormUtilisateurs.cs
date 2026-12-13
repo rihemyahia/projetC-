@@ -704,8 +704,11 @@ namespace projetGestionVente
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Erreur",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    Connexion.IsForeignKeyViolation(ex)
+                        ? "Impossible de supprimer cet utilisateur car il est utilisé dans une autre table."
+                        : ex.Message,
+                    "Suppression impossible", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
